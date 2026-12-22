@@ -1,0 +1,17 @@
+{
+  "name": "complain-box",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
+    "migrate": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning migrate-sqlite.js",
+    "demo": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning seed-demo.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.0"
+  }
+}

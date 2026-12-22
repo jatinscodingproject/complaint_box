@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complain Box</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<% if (user) { %>
+<% const pages = [['/', '▦', 'Daily overview'], ['/check', '⌕', 'Check number'], ['/numbers', '☰', 'Complaints'], ['/api-docs', '⇄', 'API']].filter(p => isAdmin || p[0] !== '/api-docs');
+   const current = (pages.find(p => p[0] === path) || pages[0])[2]; %>
+<aside class="side">
+  <div class="brand"><span class="logo">CB</span><div>Complain Box<small>SRI LANKA REPORTS</small></div></div>
+  <p class="section">Workspace</p>
+  <nav>
+    <% pages.forEach(([href, icon, name]) => { %>
+      <a href="<%= href %>" class="<%= path === href ? 'on' : '' %>"><span aria-hidden="true"><%= icon %></span> <%= name %></a>
+    <% }) %>
+  </nav>
+  <form method="post" action="/logout" class="account">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <span class="avatar"><%= user[0].toUpperCase() %></span>
+    <div><b><%= user %></b><small><%= isAdmin ? 'Administrator' : 'User' %></small></div>
+    <button class="logout" title="Log out" aria-label="Log out">↗</button>
+  </form>
+</aside>
+<main>
+<div class="crumb"><span>Reports &nbsp;/&nbsp; <%= current %></span><span class="connected">● Database connected</span></div>
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
+<% } %>

@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<header><p class="eyebrow">Complaint register</p><h1>Complaints</h1><p class="muted">1 to <%= veryBadAt - 1 %> complaints = Bad, <%= veryBadAt %> or more = Very bad</p></header>
+
+<div class="grid">
+  <form method="post" action="/numbers" class="card">
+    <h2>Add a number</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Mobile number <input name="msisdn" inputmode="tel" placeholder="0771234567" required></label>
+    <label>Reason <input name="reason" maxlength="120" placeholder="Late payment"></label>
+    <button class="btn">Save</button>
+    <p class="muted">Adding a listed number again adds one complaint.</p>
+  </form>
+  <form method="post" action="/numbers/bulk" class="card">
+    <h2>Bulk add</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>One per line: number, reason
+      <textarea name="list" rows="6" placeholder="0771234567, Late payment&#10;0712345678, Fake order" required></textarea></label>
+    <button class="btn">Import</button>
+  </form>
+</div>
+
+<section class="card">
+  <form class="phone" method="get">
+    <input name="q" value="<%= q %>" placeholder="Search number" aria-label="Search number">
+    <button class="btn ghost">Search</button>
+  </form>
+  <div class="scroll"><table class="stack-sm wide">
+    <thead><tr><th>Number</th><th>Operator</th><th>Level</th><th>Complaints</th><th>Reason</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(r => { %>
+      <tr>
+        <td data-label="Number"><%= r.msisdn %></td><td data-label="Operator"><%= r.operator %></td>
+        <td data-label="Level"><span class="tag <%= r.status %>"><%= r.status.replace('_', ' ') %></span></td>
+        <td data-label="Complaints"><%= r.complaints %></td><td data-label="Reason"><%= r.reason %></td><td data-label="Updated"><%= r.updated_at %></td>
+        <td data-label="Action">
+          <% if (isAdmin) { %>
+          <form method="post" action="/numbers/delete" onsubmit="return confirm('Remove <%= r.msisdn %> from the bad list?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="msisdn" value="<%= r.msisdn %>">
+            <button class="link">Remove</button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (!rows.length) { %><p class="muted">No numbers found.</p><% } %>
+</section>
+<%- include('partials/foot') %>

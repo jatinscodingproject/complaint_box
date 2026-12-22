@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<header><p class="eyebrow">Customer verification</p><h1>Check number</h1><p class="muted">Today's counts use Sri Lanka time.</p></header>
+
+<section class="stats">
+  <div class="stat"><span>Checks today</span><b id="s-total"><%= stats.total %></b></div>
+  <div class="stat good"><span>Good</span><b id="s-good"><%= stats.good %></b></div>
+  <div class="stat bad"><span>Bad</span><b id="s-bad"><%= stats.bad %></b></div>
+  <div class="stat vbad"><span>Very bad</span><b id="s-very_bad"><%= stats.very_bad %></b></div>
+</section>
+
+<div class="narrow">
+  <section class="card">
+    <h2>Check a customer</h2>
+    <form id="checkForm" data-csrf="<%= csrf %>">
+      <div class="phone">
+        <input id="msisdn" inputmode="tel" placeholder="077 123 4567" maxlength="18" required aria-label="Mobile number">
+        <button class="btn">Check</button>
+      </div>
+      <p id="hint" class="muted">Formats: 0771234567, 94771234567, +94 77 123 4567</p>
+    </form>
+    <div id="result" class="result" hidden aria-live="polite">
+      <div class="icon" id="r-icon"></div>
+      <h3 id="r-msg"></h3>
+      <p id="r-info"></p>
+      <button type="button" class="btn ghost" id="report">Report this number as bad</button>
+    </div>
+    <form id="reportForm" method="post" action="/numbers" hidden>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="msisdn" id="reportNumber">
+      <input type="hidden" name="reason" value="Reported from dashboard">
+    </form>
+  </section>
+
+</div>
+
+<section class="card">
+  <h2>Recent checks</h2>
+  <div class="scroll"><table class="stack-sm">
+    <thead><tr><th>Number</th><th>Result</th><th>Source</th><th>Date and time</th></tr></thead>
+    <tbody id="recent">
+    <% recent.forEach(r => { %>
+      <tr><td data-label="Number"><%= r.msisdn %></td><td data-label="Result"><span class="tag <%= r.status %>"><%= r.status.replace('_', ' ') %></span></td><td data-label="Source"><%= r.source %></td><td data-label="Date and time"><%= r.day %> <%= r.time %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (!recent.length) { %><p class="muted" id="empty">No checks yet. Enter a number above.</p><% } %>
+</section>
+<script src="/app.js"></script>
+<%- include('partials/foot') %>

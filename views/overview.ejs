@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<header><p class="eyebrow">Complaint performance</p><h1>Daily overview</h1>
+  <p class="muted">Monitor number checks, good customers and complaints.</p></header>
+
+<form class="card dates" method="get" action="/">
+  <label>From <input type="date" name="from" value="<%= from %>"></label>
+  <label>To <input type="date" name="to" value="<%= to %>"></label>
+  <button class="btn dark">Apply dates</button>
+</form>
+
+<div><h2>Performance summary</h2><p class="muted"><%= from %> to <%= to %> · Colombo date range</p></div>
+<section class="stats three">
+  <% [['Total checks', total.total, 'Panel and API', 'blue', '↗'],
+      ['Good customers', total.good, 'Not on the complaint list', 'green', '✓'],
+      ['Bad', total.bad, '1 or 2 complaints', 'amber', '!'],
+      ['Very bad', total.very_bad, '3 or more complaints', 'red', '✕'],
+      ['API checks', total.api, 'Checks sent through the API', 'purple', '⇄'],
+      ['Numbers with complaints', listed, 'All time', 'amber', '☎']].forEach(([label, value, note, tone, icon]) => { %>
+    <div class="stat"><i class="chip <%= tone %>" aria-hidden="true"><%= icon %></i>
+      <span><%= label %></span><b><%= Number(value).toLocaleString('en-US') %></b><small><%= note %></small></div>
+  <% }) %>
+</section>
+
+<div class="row"><div><h2>Date-wise breakdown</h2><p class="muted">One row per date. Newest dates appear first.</p></div>
+  <div class="actions"><a class="btn plain" href="/daily.csv?from=<%= from %>&to=<%= to %>">Download CSV</a>
+  <button class="btn plain" onclick="window.print()">Print report ↗</button></div></div>
+<section class="card table-card">
+  <div class="scroll"><table class="stack-sm">
+    <thead><tr><th>Date</th><th>Total checks</th><th>Good</th><th>Bad</th><th>Very bad</th><th>Via API</th></tr></thead>
+    <tbody>
+    <% days.forEach(d => { const date = new Date(d.day + 'T00:00:00Z'); %>
+      <tr>
+        <td data-label="Date"><b><%= date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) %></b>
+          <small><%= date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) %></small></td>
+        <td data-label="Total checks"><span class="pill"><%= d.total %></span></td><td data-label="Good" class="ok-text"><%= d.good %></td>
+        <td data-label="Bad"><%= d.bad %></td><td data-label="Very bad"><%= d.very_bad %></td><td data-label="Via API"><%= d.api %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (!days.length) { %><p class="muted empty">No checks in this date range.</p><% } %>
+</section>
+<%- include('partials/foot') %>

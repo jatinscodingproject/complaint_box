@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<div class="login">
+  <div class="panel">
+    <section class="promo">
+      <span class="logo big">CB</span>
+      <p class="eyebrow">Complaint intelligence</p>
+      <h1>Every number.<br><em>One clear answer.</em></h1>
+      <p>Check Sri Lanka mobile numbers against your complaint records, with daily counts.</p>
+      <small>Private reporting workspace · Sri Lanka</small>
+    </section>
+    <form method="post" action="/login">
+      <p class="eyebrow">Admin access</p>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in to view your complaint reports.</p>
+      <% if (error) { %><div class="flash error"><%= error %></div><% } %>
+      <label>Username <input name="username" autocomplete="username" required autofocus></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn wide">Sign in <span>→</span></button>
+      <p class="muted protected">Protected admin access</p>
+    </form>
+  </div>
+</div>
+<%- include('partials/foot') %>
